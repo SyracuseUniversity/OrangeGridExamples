@@ -1,18 +1,23 @@
-# CUDA 1.3
+# CUDA 13
 
 Increasingly packages and libraries are written against the latest CUDA version,
 [CUDA 13](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).
-However, CUDA 1.3 requires a recent version of the NVIDIA kernel drivers, which
-are not yet available on OrangeGrid.
+CUDA 13 requires NVIDIA kernel drivers from the R580 series or later. Some
+OrangeGrid GPU nodes, including the H100s, already have such a driver, but others
+do not yet.
 
 Until the drivers can be upgraded there is a [compatibility
 library](https://docs.nvidia.com/deploy/cuda-compatibility/latest/) that will
-allow code needing CUDA 1.3 to run, however only on "Tesla" models GPUs or
-later, which as of time of writing means the following GPUs in OrangeGrid:
+allow code needing CUDA 13 to run, however only on "Tesla" (data center) model
+GPUs, which as of time of writing means the following GPUs in OrangeGrid:
 
   * NVIDIA A100 80GB PCIe
   * NVIDIA A40
   * NVIDIA L40S
+
+The Quadro RTX 6000 nodes run an older driver that the compatibility library
+does not support, so they cannot run CUDA 12 or 13 code until their drivers are
+upgraded.
 
 
 ## Installing the library
@@ -20,25 +25,37 @@ later, which as of time of writing means the following GPUs in OrangeGrid:
 It is first necessary to have a Conda environment set up, see the
 [Python](../python) documentation for information on how to install Conda.
 
-Once Conda is installed, create a environment for CUDA 1.3 and the compat library:
+Once Conda is installed, create an environment for CUDA 13 and the compat library:
 
 ```bash
-eval "$(/home/$(whoami)/miniconda3/bin/conda shell.bash hook)"
+eval "$(${HOME}/miniconda3/bin/conda shell.bash hook)"
 
-conda create -n cuda31
-conda activate cuda31
+conda create -n cuda13
+conda activate cuda13
 conda install cuda
 conda install cuda-compat
 ```
 
-You will also need to set an environment variable to ensure that the
-compatibility layer is found:
+If you installed Conda somewhere other than `~/miniconda3`, adjust the first
+line to match.
 
-```
-export LD_LIBRARY_PATH=/home/$(whoami)/miniconda3/envs/cuda31/cuda-compat
+
+## Using the library
+
+The compatibility library must be found before the system driver, and should
+only be used on nodes whose driver is older than R580. Add the following to
+the script your job runs, after activating the environment:
+
+```bash
+conda activate cuda13
+
+DRIVER_MAJOR=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1 | cut -d. -f1)
+if [ "$DRIVER_MAJOR" -lt 580 ]; then
+    export LD_LIBRARY_PATH="${CONDA_PREFIX}/cuda-compat:${LD_LIBRARY_PATH:-}"
+fi
 ```
 
-After that it should be possible to run packages needing CUDA 1.3 as well as
+After that it should be possible to run packages needing CUDA 13 as well as
 compile them using `nvcc`.
 
 
