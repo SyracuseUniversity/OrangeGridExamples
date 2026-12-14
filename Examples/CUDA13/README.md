@@ -2,8 +2,9 @@
 
 Increasingly packages and libraries are written against the latest CUDA version,
 [CUDA 13](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).
-CUDA 13 requires NVIDIA kernel drivers from the R580 series or later. The H100
-nodes in OrangeGrid already have such a driver, but the other GPU nodes do not yet.
+CUDA 13 requires NVIDIA kernel drivers from the R580 series or later. Some
+OrangeGrid GPU nodes, including the H100s, already have such a driver, but others
+do not yet.
 
 Until the drivers can be upgraded there is a [compatibility
 library](https://docs.nvidia.com/deploy/cuda-compatibility/latest/) that will
@@ -14,8 +15,9 @@ GPUs, which as of time of writing means the following GPUs in OrangeGrid:
   * NVIDIA A40
   * NVIDIA L40S
 
-The Quadro RTX 6000 and RTX 5000 GPUs are not supported by the compatibility
-library and cannot run CUDA 12 or 13 code until their drivers are upgraded.
+The Quadro RTX 6000 nodes run an older driver that the compatibility library
+does not support, so they cannot run CUDA 12 or 13 code until their drivers are
+upgraded.
 
 
 ## Installing the library
